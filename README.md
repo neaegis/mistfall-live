@@ -1,61 +1,42 @@
-# Mistfall Live · Shadow Fiend
+<h1 align="center">Mistfall Live</h1>
+<p align="center">Shadow Fiend · Demon Eater<br>Interactive 3D wallpaper for your desktop</p>
 
-[**Download the wallpaper ZIP**](downloads/Mistfall-Live.zip?raw=true) · [Single HTML file](index.html?raw=true) · [Русская инструкция](#установка)
+<p align="center">
+  <a href="./downloads/Mistfall-Live.zip?raw=true"><strong>Download wallpaper · ZIP · 9.6 MiB</strong></a>
+  &nbsp; / &nbsp;
+  <a href="./README.ru.md">По-русски</a>
+</p>
 
-![Shadow Fiend on black](package/preview.jpg)
+<p align="center">
+  <img src="./docs/mistfall.gif" width="704" alt="Shadow Fiend follows the cursor, casts three Shadowrazes, then releases a ring of souls as the camera moves overhead.">
+</p>
 
-Move the pointer to guide Shadow Fiend's gaze. Click or tap three times to cast the near, medium and far Shadowraze. The left or right half of the screen sets the direction of each hit, even during a quick combo. Requiem of Souls and Fiendish Swag follow automatically.
+Try **left → right → left**. Shadow Fiend tracks your pointer. Each click picks a side and casts Shadowraze a little farther out. After the third hit, the camera swings overhead for Requiem of Souls. Then he does Fiendish Swag.
 
-## Install
+You can queue all three clicks. He remembers the order.
 
-Download **Mistfall-Live.zip** above. If GitHub opens a file page, choose **Download raw file**. GitHub's **Code → Download ZIP** includes the development project. The wallpaper archive is inside its downloads folder.
+## Set it up
 
-| Player | How to open |
+Grab [Mistfall-Live.zip](./downloads/Mistfall-Live.zip?raw=true). If you downloaded the whole repository, the same ZIP is in the `downloads` folder.
+
+| Where | What to open |
 | --- | --- |
-| Browser | Extract the ZIP and open **index.html**. No server, npm or network required. |
-| Wallpaper Engine | Extract into a separate folder. Open **Wallpaper Editor → Create Wallpaper** and select **index.html**. Keep the included project.json alongside it and test mouse input on an empty area of the desktop. |
-| Lively Wallpaper | Import **Mistfall-Live.zip** directly. LivelyInfo.json is at the archive root. |
-| Other web wallpaper players | Select index.html in a player with JavaScript, WebGL 2 and pointer input. Video-only players cannot run the interactive version. |
-| Static hosting | Upload index.html to any directory that serves HTML and allows inline scripts, data images and blob URLs. Use HTTPS for public hosting. |
+| **Wallpaper Engine** | Extract the ZIP into its own folder. In **Wallpaper Editor → Create Wallpaper**, select `index.html`. |
+| **Lively Wallpaper** | Drop the original `Mistfall-Live.zip` into Lively. Keep it zipped. |
+| **Browser** | Open the extracted `index.html` in a browser with WebGL 2. It works offline. |
 
-The wallpaper is silent. If clicks do nothing, enable mouse forwarding in the player. A current GPU-accelerated browser with WebGL 2 is required. Some desktop players intercept clicks on icons.
+The wallpaper is silent and uses your system cursor. The preview runs at 1.45× speed. If clicks do nothing, try an empty part of the desktop and check that your player forwards mouse input.
 
-## Установка
+## Tuning
 
-[**Скачать обои**](downloads/Mistfall-Live.zip?raw=true). Если откроется страница файла, нажмите **Download raw file**. В полном архиве репозитория обои лежат в папке **downloads**.
+For a quieter desktop, try `index.html?fps=30&fire=0.8` in your browser. The player settings also let you adjust how far Shadow Fiend turns his head.
 
-- **Браузер** — распакуйте архив и откройте **index.html**. Интернет не нужен.
-- **Wallpaper Engine** — распакуйте в отдельную папку, откройте редактор, нажмите «Создать обои» и выберите **index.html**.
-- **Lively Wallpaper** — импортируйте сам **Mistfall-Live.zip**.
-- **Другие приложения** — выберите **index.html**. Нужна поддержка JavaScript, WebGL 2 и передачи нажатий мыши.
+| Browser option | Default | Range |
+| --- | ---: | ---: |
+| `fps` | 60 | 30–120 |
+| `fire` | 1 | 0–1.5 |
+| `sensitivity` | 1 | 0–1.4 |
 
-Проведите курсором по рабочему столу. Три клика запускают три Shadowraze, затем Requiem и насмешку. Нажимайте слева или справа от центра экрана, чтобы выбрать направление каждого удара. Если клики не проходят, проверьте передачу ввода мыши в приложении и нажмите на свободном месте рабочего стола.
+[Build and hosting notes](./docs/development.md) · [Asset credits](./package/CREDITS.txt) · [Three.js](./package/LICENSE-three.txt)
 
-## Web settings
-
-Append the following query string to the page address to tune performance or brightness.
-
-~~~text
-index.html?fps=30&fire=0.8&sensitivity=1.1
-~~~
-
-| Option | Default | Range |
-| --- | --- | --- |
-| fps | 60 | 30–120 |
-| fire | 1 | 0–1.5 |
-| sensitivity | 1 | 0–1.4 |
-
-## Development
-
-Use Node.js 22+ and npm. The tracked index.html contains the model, rigs and textures in an embedded JSON block. Keep it in place when rebuilding. Edit src/scene.js, src/spirits.js or src/template.html, then run
-
-~~~sh
-npm ci
-npm run build
-~~~
-
-This regenerates index.html and downloads/Mistfall-Live.zip, including metadata from package/. Commit both outputs when changing the scene. The optional smoke test needs Python, Playwright and Microsoft Edge. Run python smoke.py to check an offline combo and a nested HTTP deployment.
-
-## Credits
-
-Unofficial fan project featuring Shadow Fiend from Dota 2. Game assets belong to Valve and their respective owners. [Credits](package/CREDITS.txt) · [Three.js](package/LICENSE-three.txt)
+Unofficial Dota 2 fan project. Game assets belong to Valve and their respective owners.
