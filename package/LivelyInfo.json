@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.0.0.0",
+  "Title": "Mistfall Live | Shadow Fiend",
+  "Thumbnail": "preview.jpg",
+  "Preview": null,
+  "Desc": "Move the mouse and click three times. Each click targets the left or right side.",
+  "Author": "Mistfall Live",
+  "License": "See CREDITS.txt",
+  "Contact": "",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "",
+  "IsAbsolutePath": false
+}

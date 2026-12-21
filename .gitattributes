@@ -1,0 +1,4 @@
+* text=auto eol=lf
+index.html -text -diff
+*.zip binary
+*.jpg binary

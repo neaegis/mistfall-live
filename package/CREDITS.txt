@@ -1,0 +1,6 @@
+Mistfall Live | Shadow Fiend
+
+Unofficial, non-commercial fan wallpaper. Not affiliated with or endorsed by Valve.
+Dota 2, Shadow Fiend and associated game assets belong to Valve and their respective rights holders.
+This project uses game models, animations, textures and effects adapted for an interactive web wallpaper.
+Three.js is distributed under the MIT license. See LICENSE-three.txt.
