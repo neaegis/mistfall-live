@@ -1,0 +1,1 @@
+{"name":"mistfall-live","private":true,"version":"1.0.0","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2","three":"0.180.0","fflate":"0.8.2"}}

@@ -1,0 +1,7 @@
+Unzip first. Open index.html in a WebGL 2 browser, or import it into Wallpaper Engine.
+For Lively Wallpaper, import the original Mistfall-Live.zip.
+Move the mouse to look around. Click three times on either side to cast.
+
+Распакуйте архив и откройте index.html в браузере с WebGL 2 или в редакторе Wallpaper Engine.
+Для Lively Wallpaper выберите исходный архив Mistfall-Live.zip.
+Ведите курсором и нажмите три раза. Сторону каждого удара выбирайте отдельно.

@@ -1,0 +1,26 @@
+{
+  "sensitivity": {
+    "type": "slider",
+    "text": "Mouse sensitivity (%)",
+    "min": 0,
+    "max": 140,
+    "value": 100,
+    "step": 5
+  },
+  "fire": {
+    "type": "slider",
+    "text": "Fire intensity (%)",
+    "min": 0,
+    "max": 150,
+    "value": 100,
+    "step": 5
+  },
+  "fps": {
+    "type": "slider",
+    "text": "FPS limit",
+    "min": 30,
+    "max": 120,
+    "value": 60,
+    "step": 15
+  }
+}
