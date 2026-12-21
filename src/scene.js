@@ -47,7 +47,6 @@ function glow(color,x,y,z,w,h){
  let sp=new T.Sprite(new T.SpriteMaterial({...add,color,map:soft}))
  sp.position.set(x,y,z);sp.scale.set(w,h,1);scene.add(sp);return sp
 }
-const aura=glow(0xb72d06,0,3,-4,18,14),floor=glow(0xff3605,0,.03,0,9,.65)
 const embers=Array.from({length:1350},()=>({x:rand()*32-16,y:rand()*15-4,z:rand()*9-7,s:rand(),phase:rand()*tau}))
 const pos=new Float32Array(embers.length*3),col=new Float32Array(pos.length)
 const geo=new T.BufferGeometry()
@@ -81,7 +80,7 @@ function firePlume(size,seed){
  }`})
  const plane=new T.Mesh(new T.PlaneGeometry(size,size*1.28),m);scene.add(plane);return plane
 }
-const crown=firePlume(1.38,0),baseFire=firePlume(1.47,31),footGlow=glow(0xff4904,0,0,0,2.1,1.05),second=firePlume(.96,12)
+const crown=firePlume(1.38,0),baseFire=firePlume(1.47,31),second=firePlume(.96,12)
 function anchor(mesh,x,y){
  const attr=mesh.geometry.attributes.position
  let best=Infinity,index=0
@@ -292,7 +291,6 @@ new GLTFLoader().parse(bytes.buffer,'',async ({scene:model,animations})=>{
   crown.position.copy(point);crown.position.y+=.48;crown.position.z+=.24
   second.position.copy(point);second.position.y+=.48;second.position.z+=.31;second.position.x-=.09
   bottomAnchor(baseFire.position);baseFire.position.y+=.35;baseFire.position.z+=.16
-  footGlow.position.copy(baseFire.position);footGlow.position.y-=.43;footGlow.material.opacity=.75*brightness
   headFire.position.copy(point);headFire.position.y+=.2;headFire.position.z+=.36
   for(const [get,sp,eye] of eyes){
     get(sp.position);sp.position.z+=.048;eye.position.copy(sp.position)
@@ -300,8 +298,6 @@ new GLTFLoader().parse(bytes.buffer,'',async ({scene:model,animations})=>{
   }
   bolts.forEach(fn=>fn(t))
   headFire.material.opacity=.36*flame.value
-  aura.material.opacity=0;floor.material.opacity=.7*brightness
-  floor.visible=overhead<.99;floor.material.opacity*=(1-overhead)
   flare.position.set(center,1.3,1+depth);flare.intensity=(5+power*50)*brightness
 
   shafts.forEach((s,i)=>{
