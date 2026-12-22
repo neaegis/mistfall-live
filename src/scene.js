@@ -91,6 +91,54 @@ function anchor(mesh,x,y){
  return v=>mesh.getVertexPosition(index,v)
 }
 const bolts=[]
+// Follow the outer edge of each skinned blade, including while the camera orbits.
+function shoulderEffect(mesh,side,vfx){
+ const vertices=mesh.geometry.attributes.position
+ const edge=[[1,4.86,-1.95],[1.31,4.75,-1.83],[1.54,4.55,-1.62],[1.69,4.35,-1.32],[1.73,4.25,-1.14],[1.86,4.25,-1.04]]
+ const nodes=edge.map(([x,y,z])=>{
+  let best=Infinity,index=0
+  for(let i=0;i<vertices.count;i++){
+   const cost=(vertices.getX(i)-x*side)**2+(vertices.getY(i)-y)**2+(vertices.getZ(i)-z)**2
+   if(cost<best){best=cost;index=i}
+  }
+  return {index,p:new V(),light:glow(0x8dbaff,0,0,0,1.08,1.08)}
+ })
+ const arc=new T.BufferAttribute(new Float32Array(51*3),3)
+ const line=new T.Line(new T.BufferGeometry().setAttribute('position',arc),new T.LineBasicMaterial({...add,color:0xc2e4ff}))
+ line.frustumCulled=false;scene.add(line)
+ const haze=nodes.map((_,j)=>{
+  const sp=new T.Sprite(new T.SpriteMaterial({...add,color:0x9acfff,map:vfx['smoke1_seq'+j]}))
+  scene.add(sp)
+  return sp
+ })
+ const lift=new V(),v=new V()
+ bolts.push(t=>{
+  const strength=flame.value*(.88+.12*Math.sin(5.1*t+side))
+  camera.getWorldDirection(lift).multiplyScalar(-.09)
+  nodes.forEach(({index,p,light},j)=>{
+   mesh.getVertexPosition(index,p).add(lift)
+   light.position.copy(p)
+   const fog=haze[j],u=(t*.57+j*.39+side*.22)%1
+   fog.position.copy(p)
+   fog.position.y+=u*.21
+   fog.position.x+=side*(.045+u*.09)
+   fog.material.rotation=t*.38+side*j
+   fog.material.opacity=.32*strength*Math.sin(Math.PI*u)
+   fog.scale.setScalar(.51+u*.51)
+   light.material.opacity=strength*(j===0?.18:.28)
+  })
+  const beat=Math.floor(t*11)
+  for(let i=0;i<=50;i++){
+   const k=Math.min(4,Math.floor(i/10)),u=i/10-k
+   v.lerpVectors(nodes[k].p,nodes[k+1].p,u)
+   const a=beat*7.31+side*2.7+i*11.13
+   const drift=Math.sin(Math.PI*i/50)*(.07+.07*Math.sin(7*t+i*.21))
+   arc.setXYZ(i,v.x+side*(drift+.024*Math.sin(a)),v.y+drift+.035*Math.sin(a*3.1),v.z+.029*Math.cos(a*1.7))
+  }
+  arc.needsUpdate=true
+  line.material.opacity=strength*(.36+.19*Math.sin(12*t+side))
+ })
+}
 function armEffect(mesh,side){
  const pts=[[1.35,3.8],[1.83,3.24],[2.5,2.85],[2.83,3.46],[2.16,2.35],[2.62,2.17]].map(([x,y])=>anchor(mesh,x*side,y))
  const a=new V(),b=new V()
@@ -118,7 +166,7 @@ function armEffect(mesh,side){
 
 new GLTFLoader().parse(bytes.buffer,'',async ({scene:model,animations})=>{
  scene.add(model)
- let wings,topAnchor,bottomAnchor
+ let armor,wings,topAnchor,bottomAnchor
  const eyes=[]
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return
@@ -131,19 +179,36 @@ new GLTFLoader().parse(bytes.buffer,'',async ({scene:model,animations})=>{
    topAnchor=anchor(o,0,4.87)
    for(let sign of [-1,1])eyes.push([anchor(o,sign*.172,4.51),glow(0xff8f18,0,0,0,.34,.18),glow(0xffffee,0,0,0,.115,.076)])
   }
+  if(pauldron)armor=o
   if(arms){armEffect(o,-1);armEffect(o,1)}
   if(body)bottomAnchor=anchor(o,0,.25)
   const mat=o.material
   mat.map.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy())
   mat.side=T.DoubleSide
   mat.onBeforeCompile=shader=>{
+   if(pauldron){
+    shader.vertexShader='varying vec3 armorPos;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n armorPos=position;')
+    shader.fragmentShader='varying vec3 armorPos;\n'+shader.fragmentShader
+   }
    shader.uniforms.fire=flame;shader.uniforms.uTime=time;shader.uniforms.inferno={value:inferno}
    shader.fragmentShader='uniform sampler2D inferno;uniform float fire,uTime;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.5);
    float amount=texture2D(roughnessMap,vRoughnessMapUv).r;
    vec3 tint=diffuseColor.rgb;
-   ${arms||pauldron?`
+   ${pauldron?`
+    float x=abs(armorPos.x),y=armorPos.y,z=armorPos.z;
+    float high=smoothstep(4.05,4.58,y)*smoothstep(.75,1.18,x);
+    float rear=smoothstep(1.48,2.4,-z)*smoothstep(3.2,4.04,y)*smoothstep(1.1,1.48,x);
+    float frost=max(high,rear);
+    float crest=smoothstep(1.44,1.57,x+(y-4.55)*1.32)*high;
+    totalEmissiveRadiance+=fire*vec3(.54,.79,1.)*crest*.79;
+    float pulse=.93+.07*sin(5.*uTime+z*4.+x*3.);
+    vec3 blue=vec3(.484529,.797738,.906332);
+    float vein=smoothstep(.03,.46,tint.r+tint.g+tint.b);
+    totalEmissiveRadiance+=fire*pulse*(blue*rim*(.105+frost*1.56)
+        +frost*vec3(.66,.83,1.)*(.006+vein*.096+amount*.025));
+   `:arms?`
     totalEmissiveRadiance+=tint*.25+vec3(.11,.16,.22)*rim*.17;
     totalEmissiveRadiance+=amount*tint*fire*.75;
    `:`
@@ -209,6 +274,7 @@ new GLTFLoader().parse(bytes.buffer,'',async ({scene:model,animations})=>{
   bone.quaternion.premultiply(q.clone().invert().multiply(turn).multiply(q))
  }
  // SPIRITS
+ for(const sign of [-1,1])shoulderEffect(armor,sign,vfx)
  const sat=v=>Math.max(0,Math.min(1,v)),smooth=v=>sat(v)**2*(3-2*sat(v))
  const burst=Array.from({length:7},(_,i)=>firePlume(2.35,i*5))
  let returnTime=1,angle=.09,orbit=0,last=0
